@@ -57,6 +57,39 @@ def build():
         t = open(os.path.join(H, name), encoding="utf-8").read().replace("{{SITE}}", SITE)
         with open(os.path.join(ROOT, "public", name), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(t)
+    write_llms()
+
+
+def write_llms():
+    """public/llms.txt: a plain-text guide to the site for language models and answer engines (llmstxt.org),
+    written from games.json so it lists the same games as the portal."""
+    from site_config import games
+    where = {"any": "any screen", "desktop": "laptop or desktop"}
+    lines = [
+        "# Homo Ludens",
+        "",
+        "> Short browser games about moments in history, each with what really happened afterwards. "
+        "Free, no download, no account. Made by Onuralp Çakır (https://onuralp.co/), an independent game maker in Rotterdam.",
+        "",
+        "Every game is based on historical research. The games run in the browser at the addresses below.",
+        "",
+        "## Games",
+        "",
+    ]
+    for g in games():
+        lines.append(f"- [{g['title']}]({SITE}{g['url']}): {g['announce']} ({where.get(g['devices'], g['devices'])}; {g['length']})")
+    lines += [
+        "",
+        "## About",
+        "",
+        f"- [All games]({SITE}/): the portal, with a timeline of the moments the games are set in",
+        f"- [games.json]({SITE}/games.json): the list of games as data (title, address, length, description)",
+        f"- [Privacy]({SITE}/privacy/): what the site collects, and what it doesn't",
+        "- [Onuralp Çakır](https://onuralp.co/): the author's other work (Maplings, City Disco, Ceramic Studio, Gothic Atlas)",
+        "",
+    ]
+    with open(os.path.join(ROOT, "public", "llms.txt"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(lines))
 
 
 if __name__ == "__main__":
