@@ -27,7 +27,9 @@ jobs:
 
   # Browser tests: the site pages (smoke) and the itch.io / CrazyGames packages (mocked SDK). Still no deploy.
   browser:
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.56.1 (package.json) has no Chromium build for Ubuntu 26.04, which ubuntu-latest now is.
+    # Go back to ubuntu-latest after moving to a Playwright version that supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30  # six games of browser tests on a 2-core runner
     steps:
       - uses: actions/checkout@v7
@@ -48,7 +50,8 @@ jobs:
         if: failure()
         run: |
           python3 - <<'PY'
-          import re
+          import os, re
+          if not os.path.exists("smoke.log"): raise SystemExit  # an earlier step failed: its own error is the one to read
           s = open("smoke.log", encoding="utf-8", errors="replace").read()
           for m in re.finditer(r"^not ok \d+ - (.*)$\n((?:[ \t].*\n){0,60})", s, re.M):
               keep = [l.strip() for l in m.group(2).splitlines() if re.search(r"error|Error|expected|actual|location|message|Timeout|at file", l)]
